@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Antes do café esfriar</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:#fff6f6;
+      --accent:#d8a6ad;
+      --muted:#7b6f6f;
+      --text:#2b2b2b;
+      --control-bg: rgba(255,255,255,0.9);
+      --control-accent: rgba(217,147,156,0.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+      background:linear-gradient(180deg,var(--bg),#fff);
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+    .stage{
+      width:100%;max-width:960px;min-height:640px;
+      border-radius:18px;overflow:hidden;
+      position:relative;
+      box-shadow:0 18px 50px rgba(20,18,18,0.07);
+      background:linear-gradient(180deg,rgba(255,255,255,0.95),#fff);
+    }
+
+    .panel{
+      position:absolute;inset:0;
+      padding:36px;
+      display:flex;flex-direction:column;
+      align-items:center;justify-content:flex-start;
+      text-align:center;
+      opacity:0;pointer-events:none;
+      transition:opacity .45s ease,transform .45s ease;
+      transform:translateY(12px);
+      overflow-y:auto;
+    }
+    .panel.active{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+    /* CAPA */
+    #panel-cover{
+      justify-content:center;
+      overflow:hidden;
+    }
+    .cover-img{
+      max-width:325px;width:80%;
+      border-radius:16px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.08);
+      transition:transform .35s ease,box-shadow .35s ease;
+    }
+    .cover-img:hover{transform:scale(1.03);box-shadow:0 18px 50px rgba(0,0,0,0.12)}
+
+    .title{font-family:'Great Vibes',cursive;font-size:44px;color:#6b2b33;margin-top:14px}
+    .author{color:var(--muted);margin-top:6px}
+    .btn{
+      margin-top:18px;padding:10px 18px;border-radius:999px;
+      border:1px solid rgba(0,0,0,0.06);
+      background:rgba(255,255,255,0.9);
+      cursor:pointer;font-weight:600;
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(216,166,173,0.12)}
+
+    /* SINOPSE */
+    .synopsis-box{
+      max-width:760px;background:rgba(255,255,255,0.9);
+      padding:26px;border-radius:12px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.8);
+      text-align:left;
+    }
+    .lead{font-style:italic;color:var(--muted);margin-bottom:12px}
+    .para{color:var(--text);line-height:1.7;font-size:16px}
+
+    /* CAPÍTULOS */
+    .reader-inner{max-width:750px;margin:0 auto;text-align:left}
+    .meta{
+      position:relative;
+      background:transparent;
+      padding:10px 0 18px 0;
+      border-bottom:1px solid rgba(0,0,0,0.05);
+      display:block;
+      text-align:center;
+      margin-bottom:18px;
+    }
+    .chap-title{font-family:'Great Vibes',cursive;font-size:32px;color:#6b2b33;text-align:center}
+    .page-text{
+      background:rgba(255,255,255,0.92);
+      padding:26px;border-radius:12px;
+      line-height:1.8;font-size:17px;color:var(--text);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.9);
+      margin-top:0;
+      white-space: normal;
+    }
+
+    /* Botão de próximo - colocado no final do conteúdo e alinhado à direita */
+    .next-inline {
+      display:inline-block;
+      margin-top:22px;
+      margin-bottom:10px;
+      font-size:15px;
+      padding:10px 22px;
+      border-radius:25px;
+      border:none;
+      background:rgba(255,255,255,0.9);
+      cursor:pointer;
+      font-weight:600;
+      color:#4b3a3a;
+      transition:all .18s ease;
+      box-shadow:0 4px 12px rgba(0,0,0,0.06);
+      float:right;
+    }
+    .next-inline:hover{background:rgba(216,166,173,0.22);transform:translateY(-2px)}
+    .prev-inline {
+  display:inline-block;
+  margin-top:22px;
+  margin-right:12px;
+  margin-bottom:10px;
+  font-size:15px;
+  padding:10px 22px;
+  border-radius:25px;
+  border:none;
+  background:rgba(255,255,255,0.9);
+  cursor:pointer;
+  font-weight:600;
+  color:#4b3a3a;
+  transition:all .18s ease;
+  box-shadow:0 4px 12px rgba(0,0,0,0.06);
+  float:left;
+}
+.prev-inline:hover {
+  background:rgba(216,166,173,0.22);
+  transform:translateY(-2px);
+}
+
+
+    /* limpa floats e garante espaço */
+    .reader-inner::after{content:"";display:block;clear:both;height:36px}
+
+    /* BOTÕES FIXOS (apenas o da esquerda permanece) */
+    .fixed-controls{position:fixed;top:50%;transform:translateY(-50%);
+      z-index:1200;display:flex;flex-direction:column;gap:12px;pointer-events:none;}
+    .fixed-controls.left{left:18px}
+    .fixed-controls button{
+      pointer-events:auto;width:48px;height:48px;border-radius:50%;
+      border:none;background:var(--control-bg);
+      box-shadow:0 8px 20px rgba(0,0,0,0.08);
+      display:flex;align-items:center;justify-content:center;
+      font-size:18px;cursor:pointer;
+      transition:transform .15s ease,background .15s ease;
+    }
+    .fixed-controls button:hover{transform:translateY(-4px);background:var(--control-accent)}
+    .fixed-restart{
+      position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+      z-index:1200;pointer-events:auto;
+    }
+    body.showing-cover .fixed-controls.left, body.showing-cover .fixed-restart {display:none}
+
+    /* Responsivo - garante que botão não quebre em telas pequenas */
+    @media (max-width:600px){
+      .next-inline{float:none;display:block;margin-left:auto;margin-right:auto}
+      .chap-title{font-size:26px}
+    }
+  </style>
+</head>
+
+<body class="showing-cover">
+<body.showing-cover .prev-inline,></body.showing-cover>
+<body.showing-cover .next-inline,></body.showing-cover>
+  <div class="wrap">
+    <div class="stage">
+
+      <!-- CAPA -->
+      <section id="panel-cover" class="panel active" aria-label="Capa">
+        <img src="CAPA - Copia.jpeg" alt="Capa Antes do café esfriar" class="cover-img" />
+        <div class="title">Antes do café esfriar</div>
+        <div class="author">— A</div>
+        <button id="startBtn" class="btn">Ler história</button>
+      </section>
+
+      <!-- SINOPSE -->
+      <section id="panel-synopsis" class="panel" aria-label="Sinopse">
+        <div class="synopsis-box">
+          <div class="lead">“Algumas histórias nascem entre goles de cafés e silêncios compartilhados.”</div>
+          <div class="para">
+            Anie e Pietro são dois corações aprendendo, dia após dia, o que é amar de verdade.
+Vivem um amor real, feito de rotina, risadas, cansaço, pequenas distrações e gestos que dizem mais do que palavras.
+Entre manhãs tranquilas, tardes de trabalho e silêncios compartilhados, eles descobrem que o amor não é sempre um conto perfeito, é feito de escolhas diárias, paciência, perdão e recomeços.
+
+<div>Mas quando o peso da vida começa a apagar as cores, eles se veem diante da pergunta que todo casal um dia enfrenta: o amor é suficiente para continuar?</div>
+<br>
+
+“Antes do café Esfriar” é uma história sobre a beleza das imperfeições, o poder dos detalhes e a coragem de amar mesmo quando o mundo parece desabar.
+Um romance maduro, sensível e real, daqueles que nos lembram que o amor, quando é verdadeiro, sempre deixa algo bonito, mesmo quando muda de forma.
+          </div>
+        </div>
+        <div style="margin-top:18px">
+          <button id="toChapter1" class="btn">Capítulo 1 — Antes do Café Esfriar ☕</button>
+        </div>
+      </section>
+
+      <!-- CAPÍTULOS (cada capítulo com o botão "Próximo →" no final do texto) -->
+      <!-- Capítulo 1 -->
+      <section id="panel-chapter-1" class="panel" aria-label="Capítulo 1">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 1 — Antes do Café Esfriar</div></div>
+          <div class="page-text">
+            O relógio da cozinha marcava 7h14.
+A luz da manhã atravessava a cortina clara e se espalhava pelo chão, deixando a casa com aquele ar de dia que começa devagar.
+<div>O cheiro do café fresco já tomava conta do ambiente. Pietro o preparava como sempre, no ponto certo, do jeito que só ele sabia fazer.</div>
+Anie sentou-se à mesa, com o copo de iogurte nas mãos. Tomava em goles pequenos, ainda meio sonolenta, mas desperta o bastante pra observar os movimentos dele na cozinha.
+<div>— “Quer pão?” — perguntou Pietro, servindo o café na caneca preferida.</div>
+<div>— “Não. Só o iogurte já tá bom.”</div>
+Ele assentiu e se sentou à frente dela, apoiando o celular ao lado, virado pra baixo. Gostava de ter aquele momento sem distrações.
+Por alguns segundos, não disseram nada. Só o som do relógio preenchia o espaço, junto com o aroma do café. Era um silêncio confortável, o tipo que só existe entre quem se entende bem.
+
+<div>— “Você dormiu direito?” — ele perguntou, finalmente.</div>
+<div>— “Mais ou menos. Acordei umas duas vezes sem motivo.”</div>
+<div>— “Sonhou com alguma coisa?”</div>
+<div>— “Nem lembro.”</div>
+
+Pietro deu um gole no café e a observou por cima da borda da caneca.
+<div>— “Você pensa demais antes de dormir, é por isso.”</div>
+<div>— “E você acha que eu consigo desligar fácil?”</div>
+<div>— “Não. Mas podia tentar.”</div>
+
+Ela riu de leve, sincera.
+<div>— “Tentar é o que eu mais faço.”</div>
+
+Ele sorriu de volta, e por um instante, não havia nada além da calma do cotidiano.
+
+A casa ainda estava meio fria, o sol tímido entrando pela janela, e entre um gole e outro, o mundo parecia suspenso, só eles dois ali, compartilhando o início de mais um dia.
+
+<div>— “Você vai trabalhar muito hoje?” — perguntou ela.</div>
+<div>— “Não tanto quanto ontem. Mas o suficiente pra precisar de outro café mais tarde.”</div>
+<div>— “Normal.”</div>
+<div>— “Normal.” — ele repetiu, mas o sorriso denunciava que aquele “normal” era o que ele mais gostava.</div>
+
+O tempo passou devagar. Quando Pietro percebeu, o café já tinha esfriado um pouco.
+Ele olhou pra xícara e depois pra ela.
+<div>— “Toda vez eu deixo esfriar.”</div>
+<div>— “É porque você fala demais.”</div>
+<div>— “Ou porque gosto de ficar aqui contigo.”</div>
+
+Ela levantou uma sobrancelha, rindo.
+<div>— “Você fala isso pra disfarçar a distração.”</div>
+<div>— “Talvez. Mas é verdade.”</div>
+<br>
+<br>
+<div>E foi só isso.</div>
+<div>Nada grandioso, nada extraordinário. Apenas uma manhã comum, café, iogurte, risadas leves e a presença tranquila de quem se escolhe todos os dias.</div>
+
+O tipo de amor que não precisa de grandes gestos pra existir.
+<div>Apenas estar ali, antes do café esfriar.</div>
+          </div>
+
+          <!-- botão próximo no final do capítulo -->
+          <button class="next-inline" data-next="panel-chapter-2">Próximo →</button>
+        </div>
+      </section>
+
+      <!-- Capítulo 2 -->
+      <section id="panel-chapter-2" class="panel" aria-label="Capítulo 2">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 2 — O Peso do Silêncio</div></div>
+          <div class="page-text">
+            <div>A casa estava silenciosa desde o final da manhã.</div>
+<div>O som mais constante vinha do teclado de Pietro, no quarto que usavam como escritório.</div>
+Anie, na sala, trabalhava no próprio computador, de fone nos ouvidos, concentrada demais pra perceber o tempo passando.
+
+<div>De vez em quando, Pietro levantava pra pegar mais café, sempre o mesmo ritual: passava por trás dela, tocava de leve o ombro dela em silêncio, e seguia. Era um gesto automático, quase um código.</div>
+
+<div>Mas naquele dia, o toque não veio.</div>
+Ele passou apressado, distraído, falando sozinho sobre prazos e mensagens que não paravam de chegar.
+<br>
+<div>Anie notou, mas não disse nada.</div>
+<div>Apenas tirou o fone e ficou olhando pro nada por alguns segundos, como quem sente falta de algo sem saber exatamente o quê.</div>
+<div>A tarde seguiu assim, sem grandes ruídos.</div>
+Ela revisava textos, ele digitava números, e o tempo se empilhava entre eles como papéis numa mesa.
+<div>Por volta das quatro, Anie levantou, foi até a cozinha e abriu a geladeira.</div>
+Pegou um copo d’água, ficou parada ali, observando a chuva fina que começava a cair lá fora.
+<div>Ela gostava de dias assim, mas ultimamente, até o som da chuva parecia mais distante.</div>
+
+Pietro apareceu logo depois, falando sem olhar pra ela:
+<div>— “Preciso terminar uma reunião rapidinho, depois a gente vê o que faz pra jantar, tá?”</div>
+<div>— “Tá.”</div>
+
+Ele voltou pro quarto.
+<div>Ela ficou sozinha na cozinha, com a sensação de que algo invisível separava os dois, não uma briga, não um problema, só a ausência de tempo.</div>
+
+E foi aí que ela percebeu:
+<div>Não era o amor que estava sumindo.</div>
+Era o espaço pra ele existir.
+
+<div>Mais tarde, quando Pietro finalmente encerrou o dia, ela ainda estava acordada no sofá.</div>
+A televisão ligada, mas sem som. A luz do abajur iluminava de leve o rosto dela.
+
+<div>Ele se aproximou devagar.</div>
+<div>— “Tá vendo o quê?”</div>
+<div>— “Nada. Só pensando.”</div>
+<div>— “Em quê?”</div>
+<div>— “Em como a gente fala menos ultimamente.”</div>
+
+Pietro ficou em silêncio por um instante.
+<div>Sentou-se ao lado dela e respirou fundo.</div>
+<div>— “É só uma fase, amor. Eu tô sobrecarregado, mas vai passar.”</div>
+<div>— “Eu sei.” — ela respondeu, sem raiva.</div>
+<div>— “Só não quero que o silêncio vire costume.”</div>
+
+Ele olhou pra ela com calma.
+<div>Depois pegou a mão dela, sem dizer nada.</div>
+<br>
+<br>
+E ali, no sofá, os dois ficaram quietos, não por falta de assunto, mas por entenderem que, às vezes, o amor também é saber dividir o silêncio.
+          </div>
+          <button class="next-inline" data-next="panel-chapter-3">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-1">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 3 -->
+      <section id="panel-chapter-3" class="panel" aria-label="Capítulo 3">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 3 — Entre o Trabalho e o Amor</div></div>
+          <div class="page-text">
+            A luz do dia entrou pelas frestas da cortina antes do despertador tocar.
+<div>Pietro já estava acordado, olhando pro teto, com a mente acelerada antes mesmo de o corpo reagir.</div>
+Tinha uma reunião importante logo cedo, e o peso do dia seguinte ao cansaço anterior já parecia familiar demais.
+
+<div>Anie acordou poucos minutos depois.</div>
+Não houve conversa, só olhares trocados, leves, mornos, como quem ainda busca fôlego.
+
+<div>Ela foi direto pra cozinha, enquanto Pietro arrumava a mesa de trabalho no quarto.</div>
+O cheiro do café começou a se espalhar, e, por instinto, ele apareceu por lá, encostando na porta.
+
+<div>— “Tem iogurte ainda?”</div>
+<div>— “Tem sim.” — respondeu ela, abrindo a geladeira.</div>
+
+Ele pegou sua caneca preferida, a azul com um risco na borda, e se serviu.
+<div>Sentou-se à mesa enquanto ela tomava o iogurte em silêncio, observando a chuva fraca que continuava desde o dia anterior.</div>
+
+Por um momento, parecia que tudo estava no mesmo lugar, o café, o clima, os dois, mas algo estava diferente: Pietro olhava pra ela.
+Sem celular. Sem pressa.
+
+<div>— “Ontem fiquei pensando no que você disse.” — ele começou. — “Sobre a gente falar menos.”</div>
+Ela o olhou de lado, sem dizer nada.
+<div>Ele continuou:</div>
+<div>— “Não quero que o silêncio vire o normal. Só… às vezes, parece que o tempo foge da gente, e quando percebo, o dia acabou.”</div>
+
+Anie deu um pequeno sorriso.
+<div>— “Eu sei. Não é culpa de ninguém. É só que a gente esquece de se olhar.”</div>
+
+Pietro apoiou o cotovelo na mesa, os dedos entrelaçados.
+<div>— “Então vamos tentar não esquecer. Mesmo que o dia seja uma bagunça, a gente pode pelo menos se encontrar no meio dele.”</div>
+
+Ela assentiu, com o olhar suave.
+<div>A conversa durou poucos minutos, mas era como se o ar da casa tivesse mudado.</div>
+Não era uma grande declaração de amor, mas um reencontro silencioso.
+
+<div>Pietro voltou ao trabalho, e Anie também.</div>
+<div>Só que dessa vez, entre um e-mail e outro, ela mandou uma mensagem curta:
+<div> — “Faz pausa comigo depois do almoço.” — Disse ela por mensagem.</div>
+Ele respondeu com um simples emoji de coração, algo pequeno, mas sincero.
+<div>Na hora do almoço, ela já tinha preparado algo simples: arroz, legumes e frango.</div>
+<div>Comeram juntos, falando sobre o tempo, sobre o cliente difícil dele, e sobre uma ideia nova de projeto dela.</div>
+<div>Nada extraordinário.</div>
+<div>Mas foi exatamente isso que os dois sentiram falta: a leveza do comum.</div>
+<br>
+<br>
+Quando Pietro voltou pro computador, olhou pra trás e viu Anie debruçada no sofá, escrevendo algo no caderno.
+<div>Ela fazia anotações de ideias, mas sorria sozinha.</div>
+Ele ficou ali, só observando, com a sensação de que, mesmo com o mundo correndo lá fora, aquele era o lugar certo pra estar.
+          </div>
+          <button class="next-inline" data-next="panel-chapter-4">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-2">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 4 -->
+      <section id="panel-chapter-4" class="panel" aria-label="Capítulo 4">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 4 — A Noite e o Que Fica</div></div>
+
+          <div class="page-text">
+            <div>A chuva engrossou no final da tarde.</div>
+O som das gotas batendo no vidro preenchia o silêncio da casa, e Anie adorava isso, o barulho da chuva sempre parecia limpar o que o dia deixava pra trás.
+
+<div>Ela encerrou o trabalho mais cedo.</div>
+Desligou o computador, se espreguiçou e foi pra cozinha, abrindo os armários sem muito plano.
+<div>Pietro ainda estava no quarto, falando com alguém no fone, a voz firme e cansada.</div>
+
+— “Última reunião do dia”, ele havia dito.
+<div>Ela acreditou, mas sabia que, às vezes, a “última” nunca era realmente a última.</div>
+
+<div>Mesmo assim, começou a cozinhar.</div>
+Cortou cebola, alho, legumes, o básico.
+<div>O cheiro logo se espalhou, misturado ao da chuva.</div>
+Era o tipo de mistura que sempre trazia lembranças boas, como se cada refeição fosse uma forma de se reconectar com o outro.
+
+<div>Quando Pietro saiu do quarto, o jantar já estava quase pronto.</div>
+<div>— “Tá com cheiro bom.” — ele disse, se aproximando.</div>
+— “É o refogado salvando a noite.” — respondeu ela, sorrindo.
+
+<div>Ele encostou na bancada, observando.</div>
+— “Posso ajudar?”
+<div>— “Pode, mas não estraga.”</div>
+— “Prometo tentar.”
+
+<div>Os dois riram.</div>
+Ele começou a mexer na panela enquanto ela ajeitava os pratos.
+<div>Por um tempo, não falaram nada. Só o som da chuva, da colher batendo no fundo, e o estalar do óleo quente.</div>
+
+Quando se sentaram pra comer, Pietro olhou pra ela e disse:
+<div>— “Sabe, eu senti falta disso.”</div>
+— “De comer?” — ela brincou.
+<div>— “De estar aqui. Só... estar.”</div>
+
+Ela o observou por um instante, o olhar calmo, mas cheio de significado.
+<div>— “A gente corre tanto pra dar conta de tudo, que às vezes esquece que o simples já é o suficiente, né?”</div>
+— “É.” — ele respondeu. — “Acho que a gente anda tentando viver certo demais, e esquecendo de só viver.”
+<br>
+<br>
+<div>Depois do jantar, ficaram na sala.</div>
+Nada planejado.
+<div>A TV ligada num volume baixo, uma manta dividida, e o vento batendo na janela.</div>
+Ela se encostou no ombro dele, e ele passou o braço por cima, puxando-a pra mais perto.
+<div>Nenhuma palavra dita.</div>
+<div>Nenhuma promessa.</div>
+Só o conforto de saber que, apesar de tudo, eles ainda estavam ali, inteiros, mesmo que o mundo os quisesse em pedaços.
+
+<div>A noite seguiu lenta, como se o tempo tivesse decidido dar um descanso a eles.</div>
+E, quando as luzes se apagaram, a chuva continuava, como um lembrete de que o amor verdadeiro não precisa gritar pra existir.
+
+<div>Às vezes, ele só precisa ficar.</div>
+          </div>
+          <button class="next-inline" data-next="panel-chapter-5">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-3">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 5 -->
+      <section id="panel-chapter-5" class="panel" aria-label="Capítulo 5">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 5 — O Que Fica Entre As Palavras</div></div>
+          <div class="page-text">
+            O sol voltava tímido depois de dias de chuva.
+<div>A casa parecia respirar melhor com a luz entrando pelas janelas, e Anie aproveitou o clima pra começar o almoço um pouco mais cedo.</div>
+Colocou uma música suave no fundo, amarrou o cabelo e começou a preparar os ingredientes.
+
+<div>Enquanto cortava os legumes, ouvia ao longe a voz de Pietro no quarto, falando baixo, concentrado.</div>
+Sabia que ele ainda estava resolvendo coisas do trabalho, então não o chamou.
+<div>Gostava de surpreendê-lo com tudo pronto, a mesa arrumada, o cheiro bom se espalhando pela casa.</div>
+
+Preparou arroz soltinho, frango grelhado e legumes refogados.
+<div>Nada sofisticado, mas cheio de cuidado.</div>
+Arrumou a mesa com capricho, como sempre fazia: pratos alinhados, copos no lugar, guardanapos dobrados.
+<div>Um toque simples, mas cheio de carinho.</div>
+
+Quando Pietro finalmente saiu do quarto, o aroma da comida o fez parar na porta.
+<div>— “Nossa, amor, isso tá com um cheiro incrível.”</div>
+— “Vem logo, antes que esfrie.”
+
+<div>Ele se aproximou, olhou pra mesa e sorriu.</div>
+— “Você sabe que adoro quando arruma assim, né?”
+<div>— “Eu sei.” — respondeu ela, rindo de leve. — “Senta e come, vai.”</div>
+
+Pietro deu a primeira garfada e ficou em silêncio por alguns segundos.
+<div>Anie fingiu que não percebia, mas o observava de canto de olho.</div>
+Então, de repente, ele levantou, contornou a mesa e, num gesto espontâneo, a deu um beijo, sorrindo.
+<div>— “Meu Deus, tá perfeito!” — disse, empolgado, a beijando no rosto.</div>
+
+Ela começou a rir.
+<div>— “Você é exagerado.”</div>
+— “Não, sério. Eu precisava te agradecer. Isso aqui salvou meu dia.”
+
+<div>Anie apenas sorriu, sentindo o abraço dele ainda quente nas costas.</div>
+
+<br>
+<br>
+Era assim, nada planejado, nada forçado.
+<div>O amor deles acontecia no meio da rotina, entre um prato de arroz e uma risada inesperada.</div>
+
+<div>Quando voltaram a comer, conversaram sobre coisas simple, um vídeo engraçado que ela viu, uma ideia nova que ele queria testar.</div>
+O almoço acabou rápido, mas o clima leve ficou na casa o resto do dia.
+
+<div>Mais tarde, enquanto ele voltava pro trabalho, olhou pra cozinha e viu o prato vazio dela ainda sobre a mesa.</div>
+Sorriu sozinho.
+<div>Não era só a comida que o deixava assim, era a forma como ela colocava amor em cada pequeno gesto.</div>
+
+E ele pensou, enquanto voltava ao computador:
+
+<div> “É isso que eu quero lembrar, mesmo nos dias corridos. Esse tipo de amor que não precisa ser dito, só vivido.”</div>
+          </div>
+          <button class="next-inline" data-next="panel-chapter-6">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-4">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 6 -->
+      <section id="panel-chapter-6" class="panel" aria-label="Capítulo 6">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 6 — Onde o Tempo Para</div></div>
+          <div class="page-text">
+            O sábado amanheceu preguiçoso.
+<div>Nenhum dos dois tinha planos e, talvez por isso, o dia já começava bonito.</div>
+Pietro foi o primeiro a acordar. Ficou um tempo deitado, só observando Anie dormir com o rosto meio escondido entre os cabelos.
+<div>O sol entrava pelas frestas da cortina, desenhando linhas douradas sobre o lençol.</div>
+
+Ele levantou devagar, tentando não fazer barulho.
+<div>Preparou café, cortou pão, deixou tudo na mesa da cozinha.</div>
+Não era algo que costumava fazer, mas naquele dia, quis retribuir, do jeito dele.
+<div>— “Você fez café?” — ela perguntou, sonolenta, encostada na porta.
+— “Aham. Achei que hoje era um bom dia pra começar sem pressa.”
+<div>— “Uau… até arrumou a mesa. Gostei muito”</div>
+— “Muito Obrigado.”
+
+<div>Ela sorriu, sentando-se à mesa.</div>
+Enquanto tomava o iogurte, olhou pra ele com aquele olhar meio curioso, meio apaixonado, o mesmo olhar que ela tinha quando algo dentro dela se enchia de calma.
+
+<div>O dia seguiu leve.</div>
+Sem compromissos, sem relógio.
+<div>Assistiram a um filme qualquer, conversaram sobre tudo e nada, e à tarde decidiram sair pra dar uma volta.</div>
+
+A rua estava silenciosa, e o vento tinha cheiro de terra quente.
+<div>Foram andando sem destino, só por andar.</div>
+Anie segurava a mão dele, balançando levemente, como fazia quando estava feliz demais pra disfarçar.
+
+<div>No caminho, pararam numa pequena praça.</div>
+Um vendedor de algodão-doce passou por eles e Pietro, de brincadeira, comprou um, metade rosa, metade azul.
+<div>— “Isso é açúcar puro.”, ela disse, rindo.
+— “Então é perfeito pra gente.”
+
+<div>Sentaram-se num banco.</div>
+O céu começava a mudar de cor, o laranja se misturando ao azul profundo.
+<div>Por um tempo, ficaram quietos, observando o movimento das árvores, as pessoas passando, o dia indo embora devagar.</div>
+
+— “Você já reparou,” — ela começou, — “como tem dias que parecem feitos pra lembrar a gente de respirar?”
+<div>Pietro olhou pra ela, sério, mas com um sorriso contido.</div>
+— “Acho que são esses os dias que a vida tenta dizer que a gente tá no caminho certo.”
+
+<div>Ela encostou a cabeça no ombro dele.</div>
+— “Sabe o que eu gosto em nós?”
+<div>— “O quê?”</div>
+— “Que a gente não precisa estar fazendo nada pra estar bem.”
+<div>— “É que com você o nada vira tudo.”</div>
+
+Ele riu, baixinho.
+<div>E naquele instante, o tempo pareceu realmente parar.</div>
+O barulho da rua, o vento, o cheiro do algodão-doce, tudo sumiu, deixando só eles dois, lado a lado, no meio do comum que se transformava em lembrança.
+
+<div>Mais tarde, quando voltaram pra casa, a noite chegou silenciosa.</div>
+Pietro deixou o celular de lado e colocou uma música baixa, dessas que preenchem sem invadir.
+<div>Dançaram na sala, sem ritmo, descalços, rindo das próprias tentativas.</div>
+<br>
+<br>
+Quando a música terminou, ficaram abraçados, sem pressa de soltar.
+<div>E foi nesse instante que Anie pensou, sem precisar dizer:</div
+
+> “É isso. O amor é quando o simples vira inesquecível.”
+          </div>
+          <button class="next-inline" data-next="panel-chapter-7">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-5">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 7 -->
+      <section id="panel-chapter-7" class="panel" aria-label="Capítulo 7">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 7 — Onde o Sol se Despede Devagar</div></div>
+          <div class="page-text">
+            O sábado parecia comum, mas era daqueles dias que, sem aviso, se tornam eternos.
+<div>Pietro tinha sugerido sair um pouco de casa, e Anie, que sempre amava ver o céu mudar de cor, aceitou sem pensar duas vezes.</div>
+
+Compraram salgadinhos, suco e algumas risadas no caminho.
+<div>O carro ficou com aquele cheiro misto de batata frita, vento e música leve que tocava baixinho no rádio.</div>
+Dirigiram até um lago afastado, onde o sol costumava se pôr devagar, tingindo tudo de dourado e rosa.
+
+<div>Quando chegaram, o mundo parecia ter parado.</div>
+O reflexo da água dançava como se o tempo respirasse mais lento ali.
+<div>Pietro desligou o motor, e o silêncio foi preenchido apenas pelo som distante das folhas e dos pássaros voltando pro abrigo.</div>
+
+Anie abriu o pacote de salgadinho e olhou pra frente, com aquele brilho no olhar que Pietro sempre reconhecia, o brilho de quem está completamente presente.
+<div>— “Sabe o que é interessante?” — ela disse, sem tirar os olhos do horizonte.</div>
+— “O quê?” — ele perguntou, abrindo o suco.
+<div>— “Enquanto o sol tá se pondo aqui, em algum lugar do mundo ele tá nascendo agora.
+Tem gente acordando, tomando café, começando o dia... e a gente tá aqui, vendo ele ir embora.”</div>
+
+Pietro ficou em silêncio por um instante.
+<div>O pôr do sol refletia nos olhos dela, e ele sorriu de leve.</div>
+— “É meio louco pensar que tudo acontece ao mesmo tempo, né? Mas gosto de pensar que esse momento é só nosso, mesmo assim.”
+
+<div>Ela encostou a cabeça no vidro da janela, observando o céu se transformar em um quadro que mudava a cada segundo.
+As cores eram tantas que pareciam inventadas, laranja, rosa, dourado, um toque de lilás escondido nas nuvens.</div>
+
+— “Parece que o mundo tá em paz agora,” — ela disse.
+<div>— “Ou talvez a gente esteja.”</div>
+
+Ele estendeu a mão, entrelaçando os dedos dela.
+<div>> toque foi simples, mas tinha algo que palavras não alcançam.</div>
+O tipo de gesto que diz: “eu tô aqui, e não quero estar em outro lugar.”
+
+<div>Ficaram ali até o sol desaparecer por completo.</div>
+O céu escureceu, e o reflexo da lua começou a nascer na água.
+<div>O silêncio era bonito, quase sagrado.</div>
+
+No caminho de volta, Anie colocou a cabeça no ombro dele, observando as luzes da estrada.
+<div>— “Sabe o que eu pensei?” — ela disse, com a voz suave.</div>
+— “Hum?”
+<div>— “Que a vida devia ter mais fins de tarde assim. Sem pressa, sem meta, só com a sensação de que o tempo existe pra ser sentido.”</div>
+— “Então a gente promete isso,” — respondeu ele. — “Mais fins de tarde, mais silêncio bonito, mais nós.”
+<div>Ela sorriu.</div>
+E naquele instante, percebeu que o amor verdadeiro não estava nas promessas grandes, mas nos detalhes que fazem a alma respirar tranquila.
+<br>
+<br>
+ Às vezes, o amor é só isso: estar no carro certo, ao lado da pessoa certa, vendo o sol se despedir do mundo, e sentindo que, mesmo sem dizer nada, tudo faz sentido.
+          </div>
+          <button class="next-inline" data-next="panel-chapter-8">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-6">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 8 -->
+      <section id="panel-chapter-8" class="panel" aria-label="Capítulo 8">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 8 — Quando o Silêncio Fala</div></div>
+
+          <div class="page-text">
+            O domingo amanheceu silencioso.
+<div>O vento batia de leve nas cortinas, e a luz entrava pela janela em faixas suaves.</div>
+Anie acordou antes de Pietro.
+<div>Ficou um tempo olhando o teto, pensando em tudo e em nada, o tipo de pensamento que vem quando a alma está calma, mas o coração quer entender mais.</div>
+
+Desceu da cama devagar e foi até a cozinha.
+<div>Pegou seu iogurte, como sempre fazia, e ficou encostada no balcão enquanto o sol subia lá fora.</div>
+A lembrança do pôr do sol da noite anterior ainda estava viva, o lago, o céu, as palavras.
+<div>Mas agora, no silêncio da manhã, algo diferente crescia dentro dela: um tipo de reflexão sobre o tempo, o futuro, o que viria depois.</div>
+
+Quando Pietro apareceu, o cabelo ainda bagunçado, ela sorriu.
+<div>— “Bom dia.”</div>
+— “Bom dia,” — ele respondeu, abraçando-a por trás, com o rosto ainda meio sonolento. — “Dormiu bem?”
+<div>— “Uhum. Só pensei demais.”</div>
+— “Pensou no quê?”
+<div>— “Em tudo. Na gente. No que vem depois.”</div>
+
+Ele se afastou só o suficiente pra olhar nos olhos dela.
+<div>— “Depois...?”</div>
+— “É. Às vezes fico pensando se a gente vai continuar assim, sabe? Leve, simples. Ou se a vida vai querer complicar o que é bonito.”
+
+<div>Pietro ficou em silêncio por um momento.</div>
+Pegou a caneca de café e se sentou à mesa, pensativo.
+<div>— “Acho que a vida sempre tenta complicar. Mas o que a gente tem... é escolha. E se a gente escolher cuidar, escolher ficar, escolher conversar... o resto dá um jeito.”</div>
+
+Anie sentou-se de frente pra ele.
+<div>O olhar dos dois se encontrou num espaço de sinceridade que só existe quando há confiança.</div>
+
+— “Às vezes eu sinto medo,” — ela confessou. — “Medo de não ser suficiente, de errar, de... perder o que a gente tem.”
+<div>Pietro segurou a mão dela.</div>
+— “Você não precisa ser perfeita, Anie. Eu não quero perfeição. Quero presença. E isso... você tem de sobra.”
+
+<div>Aquelas palavras ficaram no ar por um instante, suaves e profundas.</div>
+Ela respirou fundo, como quem deixa o peito aliviar o peso de dias inteiros.
+
+<div>— “E você?” — ela perguntou. — “Tem medo de alguma coisa?”</div>
+Ele sorriu, meio sem jeito.
+<div>— “De te perder pra dentro da própria cabeça. Às vezes você se afasta, se fecha. Eu sei que não é comigo, mas...”</div>
+— “É comigo mesma,” — ela completou. — “Eu sei.”
+
+<div>Ficaram em silêncio.</div>
+Mas era um silêncio cheio de compreensão, não de distância.
+<div>Um silêncio de quem se ouve sem precisar de palavras.</div>
+Depois de um tempo, Pietro levantou-se e puxou a cadeira dela um pouco pra trás.
+<div>— “Vem cá.”</div>
+Ela levantou-se, e ele a abraçou firme, como se quisesse guardar aquele momento dentro de si.
+
+<div>— “A gente vai errar às vezes,” — ele murmurou. — “Mas se for pra aprender juntos, tudo bem.”</div>
+— “Tudo bem,” — ela respondeu, com a voz baixa, encostando o rosto no peito dele.
+
+<div>O resto do dia seguiu calmo.</div>
+Fizeram o almoço juntos, riram de coisas pequenas, e à tarde assistiram a um filme qualquer.
+<div>Mas havia algo diferente no ar, uma leveza nova, como se tivessem se redescoberto em meio à vulnerabilidade.</div>
+<br>
+<br>
+Às vezes o amor cresce nos espaços entre as palavras.
+<div>Nos silêncios compreendidos, nos olhares que pedem calma.</div>
+E foi nesse domingo que Anie e Pietro entenderam: o amor maduro não é o que não sente medo, é o que aprende a atravessá-lo, de mãos dadas.
+          </div>
+          <button class="next-inline" data-next="panel-chapter-9">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-7">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 9 -->
+      <section id="panel-chapter-9" class="panel" aria-label="Capítulo 9">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 9 — Quando o Amor Precisa Respirar</div></div>
+          <div class="page-text">
+            Os últimos dias tinham sido longos.
+<div>Anie mal percebia o tempo passar, o relógio parecia correr enquanto as tarefas se empilhavam no computador.</div>
+O som das notificações se misturava ao barulho da própria respiração cansada.
+
+<div>Trabalhar de casa, algo que antes era liberdade, agora parecia uma prisão de compromissos.</div>
+Ela sentia os ombros tensos, o olhar perdido e um silêncio pesado tomando conta de dentro.
+
+<div>Pietro reparava, mesmo quando ela fingia que estava tudo bem.</div>
+Reparava na forma como o sorriso dela vinha menos, como o “tá tudo bem” soava vazio.
+<div>Até que, numa noite qualquer, ele resolveu não deixar passar.</div>
+
+A casa estava em meia-luz, o som do teclado ecoava na sala.
+<div>Pietro se aproximou devagar, sentando-se ao lado dela no sofá.</div>
+
+— “Você não vai parar hoje também?” — ele perguntou, com a voz calma.
+<div>Anie continuou olhando pra tela.</div>
+— “Preciso terminar isso, é importante.”
+<div>— “Desde segunda você tá dizendo isso.”</div>
+
+Ela suspirou, deixando as mãos caírem no colo.
+<div>— “Eu sei... é que parece que nunca é o bastante, sabe? Eu me esforço tanto, mas sinto que tô sempre ficando pra trás. Às vezes eu penso se vale mesmo a pena continuar.”</div>
+
+O silêncio que veio depois pesou.
+<div>Pietro olhou pra ela com ternura, mas com firmeza.</div>
+— “Você tá falando de parar o trabalho... ou de parar com tudo?”
+
+<div>Anie desviou o olhar, os olhos marejados.</div>
+— “Eu nem sei mais. Eu só... tô cansada. E quando fico assim, começo a duvidar de tudo. Até de mim. Até de nós.”
+
+<div>Ele respirou fundo, aproximando-se um pouco mais.</div>
+— “Anie, olha pra mim.”
+<div>Ela levantou o olhar devagar.</div>
+— “A gente é mais forte do que isso. Mas eu preciso que você me deixe entrar quando as coisas apertarem. Eu não posso lutar por você se você se esconde dentro do trabalho.”
+
+<div>Ela fechou os olhos, deixando uma lágrima escorrer silenciosa.</div>
+— “Eu não quero te afastar, Pietro. É só que... quando tudo começa a me sufocar, eu acho que preciso resolver sozinha. Mas a verdade é que eu nem sei por onde começar.”
+
+<div>Ele segurou as mãos dela com firmeza.</div>
+— “Então começa por aqui,” — disse, apertando suavemente os dedos dela. — “Por nós. A gente já passou por tanta coisa, Anie. E sempre ficou bem porque não deixamos o silêncio virar distância.”
+
+<div>Anie respirou fundo, o peito se abrindo aos poucos.</div>
+— “Eu só queria conseguir desacelerar, sabe? Viver o que a gente viveu no lago, aquele pôr do sol... sentir o tempo outra vez.”
+<div>— “Então vamos fazer isso,” — ele respondeu, com um sorriso pequeno. — “Desliga o notebook. Vem só respirar comigo um pouco.”</div>
+
+Ela hesitou, mas fechou o computador.
+<div>O som do clique foi quase libertador.</div>
+Foram até a varanda, e o ar da noite estava fresco.
+<div>O céu tinha poucas estrelas, mas o silêncio bastava.</div>
+
+Pietro encostou-se na parede, e ela se aninhou ao lado dele.
+<div>— “Você não precisa ser forte o tempo todo, Anie. A gente pode se revezar, lembra? Quando você cansar, eu seguro. Quando eu cair, você me levanta. É isso que somos.”</div>
+
+Ela sorriu, entre lágrimas.
+<div>— “Eu sei... é que às vezes eu esqueço o quanto isso é raro.”</div>
+— “Então deixa eu te lembrar todos os dias.”
+
+<div>Ficaram ali por um tempo, sem falar mais nada.</div>
+O vento brincava com os cabelos dela, e o coração, que antes parecia pesado, começou a encontrar o ritmo de novo.
+<br>
+<br>
+<div>Às vezes, o amor não precisa de promessas.</div>
+Só de presença, paciência e um abraço que diz:
+<div>“Eu tô aqui. Mesmo quando você não estiver tão bem.”</div>
+          </div>
+          <button class="next-inline" data-next="panel-chapter-10">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-8">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 10 -->
+      <section id="panel-chapter-10" class="panel" aria-label="Capítulo 10">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 10 — Onde o Dia Volta a Sorrir</div></div>
+          <div class="page-text">
+            Na manhã seguinte, Anie acordou antes do despertador.
+<div>O quarto estava silencioso, e a luz suave do sol entrava pelas cortinas.</div>
+Por um instante, ficou deitada apenas respirando, e percebeu como aquele simples ato já era um alívio.
+
+<div>Pietro ainda dormia, o rosto calmo, o braço estendido sobre o lençol.</div>
+Ela sorriu.
+<div>Pensou em como ele sempre parecia tranquilo quando o mundo dentro dela estava em ruído.</div>
+Era como se o silêncio dele soubesse conversar com o coração dela.
+
+<div>Levantou devagar, foi até a cozinha e preparou o café.</div>
+Mas dessa vez, sem pressa, sem fones de ouvido, sem olhar o celular.
+<div>Enquanto o café coava, ela observava o vapor subir, sentindo o cheiro preencher a casa.</div>
+Aos poucos, o tempo parecia desacelerar.
+
+<div>Quando Pietro apareceu, com o cabelo bagunçado e aquele olhar ainda meio sonolento, ela o esperava com a mesa arrumada.</div>
+Duas xícaras, pão fresco, o iogurte dela e o café dele.
+<div>— “Uau,” — ele disse, sorrindo. — “Alguém acordou inspirada.”
+— “Acho que só acordei... viva.”
+
+<div>Ele se aproximou, beijando de leve o topo da cabeça dela.</div>
+— “Esse é o tipo de bom dia que eu gosto.”
+
+<div>Tomaram café devagar.</div>
+Falavam pouco, mas o pouco bastava.
+<div>Não era o silêncio tenso de antes, era um silêncio confortável, de quem encontrou o caminho de volta pra dentro de si.</div>
+
+No final da tarde, Pietro fechou o notebook antes do horário.
+<div>Anie notou e arqueou a sobrancelha.</div>
+— “Terminou cedo hoje?”
+<div>— “Terminei quando percebi que você precisava de mim fora da tela.”</div>
+— “E o trabalho?”
+<div>— “Vai esperar. Você, não.”</div>
+
+Ela riu, surpresa.
+<div>— “E o que a gente vai fazer, então?”</div>
+— “Nada grandioso. Vamos só sair. Sem planos.”
+
+<div>Saíram de carro, janelas abertas, vento batendo no rosto.</div>
+Nenhum destino.
+<div>Passaram por ruas que nunca tinham notado, ouviram músicas antigas, cantaram fora do tom.</div>
+Em algum ponto da estrada, Pietro estacionou perto de um campo aberto.
+
+<div>Ficaram ali, observando o céu limpo.</div>
+O sol estava alto, e o mundo parecia respirar junto com eles.
+
+<div>Anie olhou para ele e disse:</div>
+— “Ontem eu tava perdida. Hoje eu só quero lembrar o que me faz bem.”
+<div>— “Então guarda isso,” — ele respondeu, tocando de leve a mão dela. — “O que a gente tem não é feito de dias perfeitos, é feito de dias que a gente escolhe continuar tentando.”</div>
+
+Ela sorriu, com os olhos marejados, mas dessa vez de gratidão.
+<div>— “Eu não quero desistir de nada, Pietro. Só quero viver melhor. E com você, tudo parece possível.”</div>
+
+Ele aproximou o rosto, beijando-a com calma.
+<div>O vento, o som distante das árvores, o calor suave do sol, tudo ao redor parecia uma resposta silenciosa.</div>
+<br>
+<br>
+<div>Às vezes, recomeçar não é mudar tudo.</div>
+É só lembrar o que nunca deveria ter sido esquecido:
+que o amor é o abrigo quando o mundo pesa demais.
+          </div>
+          <button class="next-inline" data-next="panel-chapter-11">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-9">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 11 -->
+      <section id="panel-chapter-11" class="panel" aria-label="Capítulo 11">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 11 — Os Dias Que Passam Devagar</div></div>
+          <div class="page-text">
+            A semana começou como tantas outras.
+<div>Mas algo em Anie havia mudado.</div>
+Os dias ainda eram cheios de compromissos, o trabalho ainda exigia mais do que ela podia dar, só que agora, ela não deixava isso definir o tom do dia.
+
+<div>Enquanto o notebook carregava, ela preparava o iogurte e observava o sol atravessar a janela da cozinha.</div>
+Aquela luz dourada de manhã, que antes passava despercebida, agora a fazia sorrir sozinha.
+<div>Era o mesmo dia de sempre, mas com uma calma diferente.</div>
+
+Pietro, sentado à mesa com o café, olhava para ela com aquele jeito sereno, como quem sabia sem precisar perguntar.
+<div>— “Tá diferente,” — ele disse, com um meio sorriso.</div>
+— “Diferente como?”
+<div>— “Não sei… parece que hoje você tá aqui de verdade.”</div>
+Ela riu, abrindo o notebook.
+<div>— “Talvez eu tenha lembrado o que significa estar.”</div>
+
+Nos dias que vieram, pequenos gestos começaram a mudar tudo.
+<div>Ele passou a desligar o celular durante o almoço.</div>
+Ela parou de levar o trabalho pro jantar.
+<div>E, sem combinarem, começaram a fazer uma coisa nova: todos os dias, antes de dormir, um dos dois dizia algo pelo qual era grato.</div>
+
+Era um ritual simples, às vezes engraçado, às vezes profundo.
+<div>— “Sou grato pelo teu café,” — ele dizia.</div>
+— “Sou grata por você lembrar de me olhar quando eu esqueço de respirar,” — ela respondia.
+
+<div>Às sextas, inventavam receitas novas, algumas davam certo, outras nem tanto.</div>
+Riam dos erros, tiravam fotos da bagunça, com farinha no cabelo e panelas por toda parte.
+<div>A casa, antes silenciosa e apressada, agora tinha vida.</div>
+
+Certa noite, enquanto lavavam a louça juntos, Pietro jogou um pouco de espuma na mão dela, de propósito.
+<div>Anie arqueou a sobrancelha, fingindo seriedade.</div>
+— “Isso foi uma declaração de guerra?”
+<div>— “Depende. Vai revidar?”</div>
+Ela pegou um punhado de espuma e jogou nele.
+<div>O riso dos dois ecoou pela cozinha, leve, despreocupado, cheio de vida.</div>
+
+Depois, exaustos, se encostaram na pia, ainda rindo.
+<div>Pietro a olhou por um instante, o olhar calmo, profundo.</div>
+— “Você tem noção do quanto eu gosto de nós assim?”
+<div>— “Tenho. Porque eu também gosto.”</div>
+
+Ele passou o dedo na ponta do nariz dela, ainda com um pouco de sabão.
+<div>— “Sabe, eu acho que o amor é isso: fazer a rotina parecer feriado.”</div>
+Ela sorriu, encostando a cabeça no ombro dele.
+<div>— “E pensar que tem gente procurando o amor em coisas enormes, quando ele tá aqui, no meio da louça.”</div>
+<br>
+<br>
+<div>O amor, eles aprenderam, não vive de grandes feitos.</div>
+Vive do café dividido, do riso no meio do caos, do “me espera pra almoçar”, do “eu te entendo mesmo quando você não fala nada.”
+
+
+
+<div>E assim, entre os dias comuns e os gestos pequenos, Pietro e Anie iam escrevendo uma história que não precisava ser perfeita, só verdadeira.</div>
+Uma história que, a cada amanhecer, parecia dizer:
+
+<div>“Ainda bem que é com você.”</div>
+          </div>
+          <button class="next-inline" data-next="panel-chapter-12">Próximo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-10">← Voltar</button>
+
+        </div>
+      </section>
+
+      <!-- Capítulo 12 -->
+      <section id="panel-chapter-12" class="panel" aria-label="Capítulo 12">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Capítulo 12 — O Que Fica Quando o Amor Parte</div></div>
+          <div class="page-text">
+            A casa estava em silêncio.
+<div>Um silêncio diferente, não aquele que traz paz, mas o que pesa no ar, como se as paredes tivessem aprendido a escutar demais.</div>
+
+Anie estava sentada no sofá, abraçando os próprios joelhos.
+<div>Os olhos vermelhos denunciavam horas de choro contido.</div>
+Pietro estava à janela, olhando lá fora, mas sem realmente ver nada.
+<div>A distância entre eles era curta, mas parecia um abismo.</div>
+
+— “A gente chegou até aqui,” — ela disse, com a voz quase um sussurro. — “E eu juro que tentei, Pietro. Eu tentei tanto.”
+
+<div>Ele virou-se devagar, o rosto cansado, os olhos marejados.</div>
+— “Eu sei que tentou, Anie. Eu também tentei. Talvez seja isso que mais dói.”
+
+<div>Por um instante, nenhum dos dois disse nada.</div>
+O ar entre eles era cheio de lembranças, risadas ecoando no fundo da mente, manhãs compartilhadas, o cheiro do café, o som de passos pela casa.
+<div>Tudo ainda estava ali, mas diferente, como uma fotografia desbotada.</div>
+
+— “O que mais me dói,” — ela continuou, respirando fundo, — “é saber que a gente ainda se ama, mas que isso não tá sendo o suficiente agora.”
+
+<div>Pietro se aproximou devagar e sentou-se ao lado dela.</div>
+— “É estranho, né? A gente se acostuma tanto com o ‘nós’ que esquece como é existir sem ele.”
+
+<div>Anie olhou pra ele, os olhos marejados, a voz tremendo.</div>
+— “Eu não sei como vou tomar café sozinha. Ou deitar sem ouvir tua respiração.
+<div>Não sei como vou me acostumar com o vazio que vai ficar.”</div>
+
+Ele estendeu a mão, hesitante, e tocou a dela.
+<div>O toque foi quente, familiar, um gesto que carregava anos de tudo o que foram.</div>
+— “Tudo bem, eu te entendo.” — ele disse.
+
+<div>Ela chorou em silêncio, o rosto voltado pra ele.</div>
+— “Você vai sentir falta de quê?” — ela perguntou, entre soluços.
+
+<div>Pietro ficou quieto por alguns segundos, antes de responder.</div>
+— “Do jeito que você me olhava observando cada detalhe meu. Do som da sua risada quando eu dizia algo bobo.
+<div>Da forma como a casa parecia maior quando você sorria.”</div>
+
+Anie fechou os olhos, deixando as lágrimas correrem.
+<div>— “Eu vou sentir falta da tua calma.</div>
+De como você sempre fazia o tempo parar, mesmo quando tudo dentro de mim corria demais.
+<div>E do jeito que você me olhava... como se eu fosse suficiente, mesmo quando eu não acreditava nisso.”</div>
+
+Pietro respirou fundo, engolindo o choro.
+<div>— “Não é que o amor acabou, Anie. É só que ele mudou de forma.”</div>
+
+Ficaram ali por longos minutos, em silêncio.
+<div>As mãos entrelaçadas, o coração em ruínas, e a sensação de que aquele seria o último instante compartilhado daquele jeito.</div>
+
+Antes de levantar, Anie sussurrou:
+<div>— “Promete que vai lembrar da gente assim?</div>
+Sem culpa, sem arrependimento... só com amor.”
+<div>— “Prometo,” — ele respondeu. — “Porque, mesmo com o fim, você sempre vai ser o pedaço mais calmo do que eu vivi.”</div>
+<br>
+<br>
+Ela sorriu entre as lágrimas.
+<div>Um sorriso triste, mas sincero.</div>
+E, quando finalmente se levantaram, sabiam que não havia vilão nem fracasso ali, só dois corações que tinham se amado com tudo o que podiam.
+<br>
+<br>
+O amor deles não acabou, apenas encontrou um novo lugar pra existir:
+nas lembranças, no silêncio, e no pedaço de cada um que o outro levou consigo.
+          </div>
+          <button class="next-inline" data-next="panel-epilogo">Epílogo →</button>
+          <button class="prev-inline" data-prev="panel-chapter-11">← Voltar</button>
+        </div>
+      </section>
+
+      <!-- EPÍLOGO -->
+      <section id="panel-epilogo" class="panel" aria-label="Epílogo">
+        <div class="reader-inner">
+          <div class="meta"><div class="chap-title">Epílogo — E Tudo Valeu a Pena</div></div>
+          <div class="page-text">
+            Eles viveram algo que nem todos têm a sorte de encontrar.
+          <div>Não foi um amor de cinema, foi um amor real.</div>
+Daqueles que nascem no meio da rotina, entre o café ainda quente e o silêncio confortável de quem já se conhece no olhar.
+
+<div>Pietro e Anie não foram perfeitos.</div>
+Tiveram dias de risadas que pareciam não caber no peito, e outros em que o mundo pesava tanto que o amor parecia pequeno demais pra carregar.
+<div>Mas, ainda assim, escolheram estar ali, um pelo outro, mesmo quando não sabiam o que viria depois.</div>
+
+Eles aprenderam que o amor não se mede pelo tempo que dura, mas pela profundidade com que toca.
+<div>E o deles... ah, o deles tocou fundo.</div>
+Transformou, curou, machucou, ensinou.
+<div>Foi o tipo de amor que deixa marcas, não feridas, mas pegadas.</div>
+Porque depois dele, ninguém mais é o mesmo.
+
+<div>No fim, o que ficou não foi o adeus, nem o silêncio, foi a certeza de que valeu.</div>
+Valeu cada manhã preguiçosa, cada olhar demorado, cada palavra dita e cada pausa em que o coração falou por eles.
+
+<div>Anie vai lembrar da calma dele.</div>
+Do jeito como o tempo desacelerava quando Pietro sorria.
+<div>E Pietro vai lembrar dela, do brilho nos olhos que acendia até os dias mais cinzentos.</div>
+
+<div>E se um dia eles se cruzarem de novo, talvez se olhem com aquele mesmo carinho de quem sabe que, nós fomos sorte. E, por um tempo, fomos tudo o que podíamos ser.</div>
+
+Porque o amor deles não terminou, apenas mudou de forma.
+<div>Agora vive nas lembranças, nos gestos que aprenderam um com o outro, e em tudo o que cada um se tornou depois. </div>
+
+E se há algo que o tempo nunca vai apagar, é isso, o amor que valeu a pena ter vivido.
+          </div>
+          <div style="text-align:center;margin-top:18px;">
+           
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+
+  <!-- BOTÃO FIXO CENTRAL (voltar à capa) -->
+  <div class="fixed-restart"><button id="restartFixed" class="btn">Voltar à capa</button></div>
+
+<script>
+  // sequência de painéis
+  const sequence = [
+    'panel-cover','panel-synopsis',
+    ...Array.from({length:12},(_,i)=>`panel-chapter-${i+1}`),
+    'panel-epilogo'
+  ];
+
+  function showPanel(id){
+    sequence.forEach(pid=>{
+      const el=document.getElementById(pid);
+      if(el) el.classList.toggle('active', pid===id);
+    });
+    document.body.classList.toggle('showing-cover', id==='panel-cover');
+    // rola pro topo do painel
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function indexNow(){
+    return sequence.findIndex(id=> document.getElementById(id).classList.contains('active'));
+  }
+
+  function goTo(i){
+    if(i<0) i=0;
+    if(i>=sequence.length) i=sequence.length-1;
+    showPanel(sequence[i]);
+  }
+
+  // inicial
+  showPanel('panel-cover');
+
+  // botões da UI
+  document.getElementById('startBtn').onclick = ()=> showPanel('panel-synopsis');
+  document.getElementById('toChapter1').onclick = ()=> showPanel('panel-chapter-1');
+
+  document.getElementById('restartFixed').onclick = ()=> showPanel('panel-cover');
+  // epílogo botão voltar à capa
+  const back = document.getElementById('backCover');
+  if(back) back.onclick = ()=> showPanel('panel-cover');
+
+  // botões "Próximo →" no fim da página
+document.querySelectorAll('.next-inline').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    const target = btn.dataset.next;
+    if(target) showPanel(target);
+    else {
+      // fallback para avançar na sequência
+      goTo(indexNow()+1);
+    }
+    // pequena ajuda de foco
+    setTimeout(()=> window.scrollTo({top:0,behavior:'smooth'}), 180);
+  });
+});
+// botões "← Voltar" no fim da página
+document.querySelectorAll('.prev-inline').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    const target = btn.dataset.prev;
+    if(target) {
+      showPanel(target);
+    } else {
+      // fallback: se não tiver data-prev, volta uma posição na sequência
+      goTo(indexNow()-1);
+    }
+    setTimeout(()=> window.scrollTo({top:0,behavior:'smooth'}), 180);
+  });
+});
+
+
+  // teclado: esquerda/direita
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight'){
+      // avança (se houver botão próximo no painel atual, usa-o)
+      const curIndex = indexNow();
+      if(curIndex < sequence.length - 1) goTo(curIndex + 1);
+    } else if(e.key === 'ArrowLeft'){
+      const curIndex = indexNow();
+      if(curIndex > 0) goTo(curIndex - 1);
+    }
+  });
+</script>
+</body>
+</html>
